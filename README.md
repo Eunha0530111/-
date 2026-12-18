@@ -15,7 +15,7 @@ xelatex -interaction=nonstopmode -halt-on-error main.tex
 
 ## GitHub 版本控管
 
-版本庫追蹤 LaTeX 原始檔、校徽素材、README 與交付 PDF；編譯暫存檔、預覽圖及 ZIP 封存檔由 `.gitignore` 排除。每次完成一項修改後，先檢查 `git status`，再提交變更。連結 GitHub 遠端儲存庫後，使用 `git push` 發佈提交；目前尚未設定遠端 repository。
+版本庫追蹤 LaTeX 原始檔、校徽素材、README 與交付 PDF；編譯暫存檔、預覽圖及 ZIP 封存檔由 `.gitignore` 排除。每次完成一項修改後，先檢查變更並提交，再將 `main` 分支推送至已設定的 GitHub 遠端 `origin`。
 
 ## 備註
 

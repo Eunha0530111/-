@@ -1,0 +1,246 @@
+% !TeX program = xelatex
+% XeLaTeX source for the course assignment.
+% The week13 MDPI template was not present in the workspace; this is a
+% self-contained MDPI-inspired manuscript layout using the article class.
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=2.4cm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Times New Roman}
+\setCJKmainfont{DFKai-SB}
+\setCJKsansfont{DFKai-SB}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+% No line-number package is loaded: the PDF has no right-margin line numbers.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{股價分析}
+\fancyhead[R]{淡江大學資訊管理學系}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.25em}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.7em}{}
+\captionsetup{font=small,labelfont=bf,justification=centering}
+\renewcommand{\figurename}{圖}
+\renewcommand{\tablename}{表}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\refname}{參考文獻}
+\renewcommand{\contentsname}{目錄}
+
+\title{\textbf{股價分析}}
+\author{林妤柔\textsuperscript{1} \and 王小明\textsuperscript{2}}
+\date{}
+
+\definecolor{listinggray}{RGB}{110,110,110}
+\definecolor{listingblue}{RGB}{35,75,145}
+\definecolor{listinggreen}{RGB}{35,115,70}
+\lstdefinestyle{pythonstyle}{
+	language=Python,
+	basicstyle=\ttfamily\small,
+	keywordstyle=\color{listingblue}\bfseries,
+	commentstyle=\color{listinggreen},
+	stringstyle=\color{red!65!black},
+	numbers=left,
+	numberstyle=\tiny\color{listinggray},
+	numbersep=8pt,
+	stepnumber=1,
+	numberblanklines=false,
+	frame=single,
+	framerule=0.4pt,
+	rulecolor=\color{black!35},
+	backgroundcolor=\color{black!3},
+	breaklines=true,
+	showstringspaces=false,
+	tabsize=4,
+	captionpos=b
+}
+\lstset{style=pythonstyle}
+\begin{document}
+\maketitle
+\begin{center}
+\small
+\textsuperscript{1}淡江大學資訊管理學系；電子郵件：\href{mailto:liny6065@gmail.com}{liny6065@gmail.com}\\
+\textsuperscript{2}淡江大學資訊管理學系；電子郵件：\href{mailto:412630054@o365.tku.edu.tw}{412630054@o365.tku.edu.tw}
+\end{center}
+\vspace{0.6em}
+
+\begin{abstract}
+本文以作業指定之市場報價為研究材料，整理 12 月 11 日台積電、12 月 12 日台積電 ADR 與輝達的最新價格、漲跌點數及漲跌百分比，並以描述性方式比較其變動方向與幅度。結果顯示，台積電報價下跌 4.74\%，台積電 ADR 上漲 2.07\%，輝達上漲 1.56\%。本文進一步說明普通股與存託憑證在交易市場、計價貨幣、交易時段及換算關係上的差異，避免將不同市場的單日報價直接解讀為可互相比較的投資績效。由於資料僅有三筆，且未提供年份、時間戳記、原始來源、前一交易日收盤價或市場基準，本文不進行因果推論、統計檢定或投資建議。研究亦提出後續資料蒐集與分析流程，供建立可重現的股價分析作業參考。
+
+\noindent\textbf{關鍵詞：}股價分析；台積電；台積電 ADR；輝達；市場焦點
+\end{abstract}
+
+\clearpage
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+
+\section{緒論}
+\subsection{研究背景與動機}
+股票市場將投資人對企業現況與未來的評估反映在交易價格中。企業營運、產業供需、利率與匯率變化、政策消息以及市場情緒，都可能在不同時間尺度上影響價格。當市場新聞同時涉及多家公司時，若只憑單一報價或片段敘述形成判斷，容易忽略日期、計價方式與交易市場等條件。因此，建立可追溯、格式一致的資料整理流程，是進行後續金融分析的基本工作。
+
+本作業所列資料包含台積電、台積電美國存託憑證（American Depositary Receipt, ADR）及輝達，並提供最新價、漲跌點數與漲跌百分比。三筆資料呈現不同方向的變化，適合作為練習資料呈現、相對變動解讀與研究限制說明的案例。惟資料期間短且背景資訊有限，本文將焦點放在「如何準確描述已知數據」，而非推斷價格變動原因。
+
+\subsection{研究目的與問題}
+本文目的有三：第一，依照題目提供的原始數值製作市場焦點表格；第二，使用一致的描述性語言比較各標的變動方向與幅度；第三，說明跨市場及跨工具比較時需要確認的資料條件。本文據此提出下列研究問題：
+\begin{enumerate}
+	\item 指定資料中的三項標的，其報價變化方向及百分比幅度為何？
+	\item 台積電普通股與台積電 ADR 的報價，能否在未換算及未對齊交易時間的情況下直接比較？
+	\item 若要將本次資料擴充為可重現的股價研究，應補足哪些資料欄位與分析程序？
+\end{enumerate}
+
+\subsection{研究範圍與文章架構}
+研究範圍限於表~\ref{tab:market-focus} 中的三筆觀測值。本文不補入題目未提供的行情，不對年份、幣別或交易時間作未經證實的假設。第二節說明股價分析的基本概念與比較注意事項；第三節交代資料欄位、整理步驟及方法限制；第四節呈現數據結果；第五節討論解讀邊界與後續研究設計；第六節總結全文並提出資料品質建議。
+
+\section{理論基礎與相關概念}
+\subsection{價格、漲跌點數與報酬率}
+股價水準是特定時點的市場報價，單看價格大小並不代表投資績效高低，因為不同公司股票的面額、股數結構、拆併股歷史與計價貨幣都可能不同。漲跌點數通常表示本次報價相對於特定基準價格的絕對差額；漲跌百分比則將差額除以基準價格，使不同價格水準的變動具有較容易閱讀的相對尺度。若已知本期價格 $P_t$ 與前期價格 $P_{t-1}$，簡單報酬率可表示為：
+\begin{equation}
+	R_t = \frac{P_t-P_{t-1}}{P_{t-1}}\times 100\% .
+	\label{eq:return}
+\end{equation}
+式~\eqref{eq:return} 顯示，報酬率的解讀依賴明確的起訖價格與期間。題目雖已提供漲跌百分比，但沒有提供前期收盤價及報價時間，故本文將該百分比視為題目提供的欄位，不自行重新計算，也不將其稱為完整期間報酬率。
+
+描述性統計適合用來整理資料分布與方向，但不等同於因果分析。市場效率研究指出，價格與可取得資訊之間的關係是金融實證研究的重要議題；不同資訊集合與檢驗設計會導致不同的研究結論，因此需要明確定義觀察期間與資訊條件\cite{fama1970}。本作業資料並未提供足以檢驗市場效率的時間序列，本文僅借此說明：三筆報價可以被描述，卻不足以據此驗證特定市場理論。
+
+\subsection{普通股與存託憑證的比較}
+台積電普通股與台積電 ADR 雖然連結同一發行公司，但代表的交易工具及市場環境並不完全相同。ADR 是由存託機構發行、代表一定數量或比例外國公司股份的可交易憑證；不同 ADR 的換股比率、存託費用、股利處理及交易安排可能不同。投資人若要比較兩地報價，至少須確認 ADR 換股比例、匯率、報價時間、兩地休市日及交易成本，並將價格換算至相同貨幣與相同基準。若忽略這些條件，兩個報價的數字差異不能直接被解讀為價差或套利收益。
+
+此外，台灣市場與美國市場的交易時段不一致。當其中一個市場收盤後，另一市場仍可能反映新資訊，因此同一日曆日期的收盤價未必對應同一資訊時點。本文表格依作業給定日期分列，不將台積電 12/11 的數值與 12/12 的 ADR 報價視為同步觀測，也不據此推論價格領先或落後關係。
+
+\subsection{風險與分散的概念}
+投資報酬的正負只是分析的一部分，風險則需要觀察報酬在一段期間內的變動程度及其與其他資產的共同變動。投資組合理論指出，資產配置需同時考量個別資產風險與資產間共變關係，而非只根據單日漲跌選擇標的\cite{markowitz1952}。本研究沒有連續報酬序列，無法計算波動度、相關係數或投資組合風險；因此，本文不以單日上漲或下跌作為風險高低的判斷依據。
+
+\section{資料與研究方法}
+\subsection{資料範圍與欄位定義}
+本文資料完全依照作業題目所列數值整理，包含時間、名稱、最新價、漲跌與漲跌百分比五個欄位。資料只有三筆：12/11 台積電，以及 12/12 台積電 ADR 與輝達。題目沒有標示年份、來源網站、抓取時間、報價幣別、前期價格或是否為盤中／收盤報價。為避免增加不確定性，本文保留原有日期格式與價格位數；表格中的正負號與百分比亦依原始數值呈現。
+
+\subsection{整理與分析步驟}
+資料處理採取下列程序。首先，將每一筆報價依照題目提供的日期及名稱逐列登錄，檢查欄位是否齊全。其次，確認漲跌與漲跌百分比的正負方向一致性；題目中的台積電為負值，ADR 與輝達為正值。再次，以百分比作為相對變動的描述指標，以漲跌點數及最新價作為原始報價的補充資訊。最後，根據工具與交易市場的不同，限制跨標的比較的結論範圍。
+
+本研究使用的是描述性比較，而非事件研究、時間序列預測或投資組合回測。事件研究需要清楚界定事件日、估計期間、報酬基準與事件視窗；時間序列分析則需要足夠長度且時間間隔一致的觀測資料。現有三筆、跨兩個日期的資料並不符合這些分析需求。故本文不計算平均報酬、標準差、累積報酬或統計顯著性，也不以主觀推測填補缺漏欄位。
+
+\subsection{資料品質與倫理原則}
+金融資料的可重現性取決於來源、時間戳記及計算定義。實務研究宜記錄資料提供者、下載日期、交易所時區、價格調整方式（例如是否調整除權息）、幣別以及缺值處理規則。若使用網站或 API，亦應保留查詢條件與版本資訊，使第三方得以重建資料表。本作業未提供這些資訊，因此本文把結果限定於「題目提供數字的整理」，不將其標示為即時行情或經外部查證的歷史事實。
+
+\subsection{程式化整理與可重現性}
+為說明如何將表格資料轉換成一致的文字摘要，以下程式片段以題目提供的三筆資料建立清單，並依漲跌百分比標示方向。程式僅負責資料呈現，不會推算未提供的價格、幣別或報酬基準；程式碼區塊由 \texttt{listings} 套件自動產生行號，以利閱讀與核對。
+
+\begin{lstlisting}[caption={依漲跌百分比標示市場方向的 Python 範例},label={lst:market-summary}]
+market_data = [
+	{"date": "12/11", "name": "TSMC", "price": 2010.00,
+	 "change": -100, "change_pct": -4.74},
+	{"date": "12/12", "name": "TSMC ADR", "price": 330.97,
+	 "change": 6.71, "change_pct": 2.07},
+	{"date": "12/12", "name": "NVIDIA", "price": 127.530,
+	 "change": 1.96, "change_pct": 1.56},
+]
+
+for item in market_data:
+	if item["change_pct"] > 0:
+		direction = "up"
+	elif item["change_pct"] < 0:
+		direction = "down"
+	else:
+		direction = "unchanged"
+	print(item["date"], item["name"], direction)
+\end{lstlisting}
+
+程式的輸出方向與表~\ref{tab:market-focus} 的正負號一致，可作為資料輸入後的基本檢核。正式分析仍應保留來源及原始資料，並針對空值、重複資料與欄位型態設計額外檢查；此範例不取代完整的資料驗證程序。
+
+\section{市場焦點與結果}
+\subsection{指定資料整理}
+表~\ref{tab:market-focus} 彙整本研究使用的三筆數據。為忠實回應題目，表中名稱、價格、小數位及百分比均按原始資料保留；表格不對報價貨幣作額外標註，因題目未提供幣別資訊。
+
+\begin{table}[htbp]
+\centering
+\caption{市場焦點}
+\label{tab:market-focus}
+\begin{tabular}{@{}c l r r r@{}}
+\toprule
+時間 & 名稱 & 最新價 & 漲跌 & 漲跌\% \\
+\midrule
+12/11 & 台積電 & 2,010.00 & -100 & -4.74\% \\
+12/12 & 台積電 ADR & 330.97 & +6.71 & +2.07\% \\
+12/12 & 輝達 & 127.530 & +1.96 & +1.56\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{各標的變動描述}
+台積電一筆資料列示最新價 2,010.00，漲跌為 $-100$，漲跌百分比為 $-4.74\%$。依題目欄位，該筆報價相較於其計算基準呈現下跌。由於基準價格未提供，本文不反推前收盤價，也不檢驗點數與百分比之間的計算關係。
+
+台積電 ADR 最新價為 330.97，漲跌為 $+6.71$，漲跌百分比為 $+2.07\%$。其百分比在三筆資料中為正，且高於輝達提供的 $+1.56\%$。不過，ADR 的報價市場與台灣普通股不同；加上日期並非同一日，這項觀察僅是表格內數字的排序，不代表 ADR 相對普通股有較佳的可比績效。
+
+輝達最新價為 127.530，漲跌為 $+1.96$，漲跌百分比為 $+1.56\%$。該筆資料同樣為正向變動。若只比較本表的百分比絕對值，台積電的下跌幅度最大，其次為台積電 ADR 的上漲幅度，再者為輝達的上漲幅度；但由於日期、貨幣與觀測條件未完整對齊，這個排序只能作為資料摘要，不應延伸為投資績效排名。
+
+\subsection{結果摘要}
+本表最直接的發現是三筆資料並非同方向變化：一筆負向、兩筆正向。相較於最新價的名目數字，百分比更適合用於初步呈現相對幅度；但其解釋仍依賴計算基準。漲跌點數則受到每股價格水準影響，不能單獨用來判斷不同公司誰的變動較大。由於資料只有單一時點附近的摘要值，本文不據此推估趨勢、平均表現或後續價格。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\linewidth]{tku-logo.png}
+\caption{淡江大學校徽}
+\label{fig:tku-logo-1}
+\end{figure}
+
+\section{討論}
+\subsection{如何解讀不同方向的變動}
+單日價格變動可能同時受公司消息、產業資訊、市場整體走勢、投資人預期及流動性等因素影響。台積電、台積電 ADR 與輝達的業務關聯性，並不能單獨解釋這三個數值的方向差異。若要提出原因說明，需取得同一時間窗內的公司公告、產業指標、匯率及市場指數資料，並設計能排除其他因素的分析方法。本文沒有上述證據，因此僅報告數值，不將變動歸因於特定新聞或公司事件。
+
+\subsection{比較單位與時間對齊}
+比較不同標的時，首先要區分「名目價格」、「點數變化」與「百分比變化」。名目價格主要是每股報價，不是公司價值或投資報酬；點數變化依賴價格單位；百分比雖然提供相對尺度，仍可能因資料期間不同而不可直接比較。對普通股與 ADR，還需轉換股數比例與匯率，並對齊兩地交易日及收盤時點。故本研究只作欄位內部解讀，未計算普通股與 ADR 之價差。
+
+其次，日期格式只標示月日，未包含年份與時間。金融市場每年有週末、假日與不同時區，單靠「12/11」及「12/12」不足以確認實際交易日期，也無法判定兩筆資料是否相隔一個交易日。未來資料表應以 ISO 日期（年-月-日）及標準時區記錄，另標示報價是盤中、收盤或延遲行情，以避免日期對齊錯誤。
+
+\subsection{對資訊管理實務的啟示}
+本案例亦呈現資訊管理工作在金融資料流程中的重要性。資料蒐集後應建立明確欄位字典，將日期、標的代碼、交易所、幣別、價格類型、漲跌基準及來源網址分開保存，而不是只保留畫面截圖或人工複製的表格。資料匯入時可檢查空值、重複列、數值型別與百分比範圍；更新資料時應保留抓取時間及原始檔，讓後續修訂可稽核。這些流程能減少因格式差異造成的誤讀，也讓分析結果更容易重現。
+
+若後續研究需要評估投資績效，可以先將所有報價轉換成相同幣別及相同頻率，再計算每日報酬率，並選擇適當的市場基準。若研究問題是市場消息影響，則應清楚定義事件與事件窗，避免把同時發生的總體因素誤當成單一公司效果。若研究問題是風險分散，則必須有足夠長的報酬序列以估計波動與共變關係。分析方法應由研究問題與資料品質決定，而非為了產生複雜數字而任意套用模型。
+
+\subsection{研究限制}
+本文主要限制如下。第一，樣本量僅三筆，且日期跨兩日，無法代表長期走勢或一般市場行為。第二，資料來源及取得時間不明，無法由第三方核對原始報價。第三，題目沒有提供年份、貨幣、交易所、價格類型與計算基準，限制了報酬重算及跨市場價格換算。第四，缺少成交量、公司財務、產業指數、匯率及市場報酬等控制資訊，不能辨識價格變動的成因。第五，台積電普通股與 ADR 不是同一市場的同一報價工具，直接比較其點數或名目價格並不適當。上述限制意味著本文結果屬於教學性的表格整理與概念說明，不宜被引用為投資結論。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\linewidth]{tku-logo.png}
+\caption{淡江大學校徽（第二張圖片）}
+\label{fig:tku-logo-2}
+\end{figure}
+
+\section{結論與建議}
+\subsection{研究結論}
+本文依題目資料完成台積電、台積電 ADR 與輝達三筆市場報價之整理。三筆資料分別呈現 $-4.74\%$、$+2.07\%$ 與 $+1.56\%$ 的變動百分比；其中台積電為負向，其餘兩筆為正向。結果回應了本文第一項研究問題，但只適用於題目列出的資料，不代表完整期間的市場走勢。對第二項研究問題，本文指出普通股與 ADR 在交易市場、幣別、換股比例及時段上可能存在差異，未完成必要換算前不宜直接比較。對第三項研究問題，則建議補足可驗證來源、完整日期、時間戳記、幣別及價格基準，並依研究目的選擇描述統計、事件研究或時間序列方法。
+
+本次練習的重點不只是把數值排入表格，更在於維持資料與結論之間的界線。具備良好排版的論文應清楚區分原始觀察、計算結果、研究者解讀與尚待驗證的假設。當資料不足時，明確陳述限制比推測行情原因更符合研究誠信。
+
+\subsection{後續研究建議}
+後續可建立涵蓋較長期間且來源一致的日資料，至少保存日期、標的代碼、交易所、開高低收、調整收盤價、成交量、幣別及來源欄位。研究者可先進行資料清理與圖表檢視，再計算報酬率及描述統計；如研究涉及台積電普通股與 ADR，應先查證 ADR 換股比例、匯率及兩地交易時段，並將價格轉換至共同基準。若進一步檢驗消息效果，需預先定義事件日與估計期間；若比較投資組合，則應納入交易成本與風險指標。如此才能從本次簡短的市場焦點摘要，逐步發展為具可重現性與解釋力的實證研究。
+
+\section*{作者貢獻與利益揭露}
+本文由林妤柔與王小明共同完成資料整理、內容撰寫及校閱。本文所列數據依作業題目提供，作者未另行蒐集即時行情。本文無商業利益衝突，且內容不構成任何投資建議。
+
+\begin{thebibliography}{9}
+\bibitem{fama1970}
+Fama, E. F. Efficient Capital Markets: A Review of Theory and Empirical Work. \textit{The Journal of Finance} \textbf{1970}, \textit{25}(2), 383--417. https://doi.org/10.2307/2325486.
+
+\bibitem{markowitz1952}
+Markowitz, H. Portfolio Selection. \textit{The Journal of Finance} \textbf{1952}, \textit{7}(1), 77--91. https://doi.org/10.2307/2975974.
+\end{thebibliography}
+
+\end{document}

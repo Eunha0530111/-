@@ -1,0 +1,46 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.glo
+*.glg
+*.gls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.acn
+*.acr
+*.alg
+*.nav
+*.snm
+*.vrb
+*.xdv
+*.synctex(busy)
+
+# Editor / OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.bak
+
+# Local TeX editor settings
+.vscode/
+.idea/
+
+# Local build folders and submission archives
+.out/
+*.zip
+*-preview.png
+proof-*.png
+/412630054

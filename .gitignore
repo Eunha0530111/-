@@ -42,5 +42,6 @@ Thumbs.db
 .out/
 *.zip
 *-preview*.png
+cover-*.png
 proof-*.png
 /412630054

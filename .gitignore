@@ -26,6 +26,10 @@
 *.vrb
 *.xdv
 *.synctex(busy)
+*-eps-converted-to.pdf
+pdflatex-output.txt
+firstpage.txt
+extracted-final.txt
 
 # Editor / OS files
 .DS_Store
@@ -42,6 +46,8 @@ Thumbs.db
 .out/
 *.zip
 *-preview*.png
+mdpi-*-preview.png
+*preview*.png
 cover-*.png
 proof-*.png
 /412630054

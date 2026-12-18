@@ -1,50 +1,15 @@
-% !TeX program = xelatex
-% XeLaTeX source for the course assignment.
-% The week13 MDPI template was not present in the workspace; this is a
-% self-contained MDPI-inspired manuscript layout using the article class.
-\documentclass[12pt,a4paper]{article}
+% !TeX program = pdflatex
+% Official MDPI ACS template. This class uses pdfLaTeX; ctex provides UTF-8 Chinese.
+\documentclass[informatics,article,submit,moreauthors]{Definitions/mdpi}
 
-\usepackage[margin=2.4cm,headheight=15pt]{geometry}
-\usepackage{fontspec}
-\usepackage{xeCJK}
-\setmainfont{Times New Roman}
-\setCJKmainfont{DFKai-SB}
-\setCJKsansfont{DFKai-SB}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{xcolor}
+\usepackage[UTF8,scheme=plain]{ctex}
 \usepackage{listings}
-
-\usepackage{amsmath}
-\usepackage{caption}
-\usepackage{titlesec}
-\usepackage{fancyhdr}
-\usepackage[hidelinks]{hyperref}
-\usepackage{microtype}
-
-% No line-number package is loaded: the PDF has no right-margin line numbers.
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{股價分析}
-\fancyhead[R]{淡江大學資訊管理學系}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\footrulewidth}{0pt}
-\setlength{\parindent}{2em}
-\setlength{\parskip}{0.25em}
-\titleformat{\section}{\large\bfseries}{\thesection}{0.7em}{}
-\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.7em}{}
-\captionsetup{font=small,labelfont=bf,justification=centering}
+\setlength{\headheight}{16pt}
+\renewcommand{\linenumbers}[1][]{}
+\AtBeginDocument{\renewcommand{\url}[1]{}}
 \renewcommand{\figurename}{圖}
 \renewcommand{\tablename}{表}
-\renewcommand{\abstractname}{摘要}
-\renewcommand{\refname}{參考文獻}
 \renewcommand{\contentsname}{目錄}
-
-\title{\textbf{股價分析}}
-\author{林妤柔\textsuperscript{1} \and 王小明\textsuperscript{2}}
-\date{}
 
 \definecolor{listinggray}{RGB}{110,110,110}
 \definecolor{listingblue}{RGB}{35,75,145}
@@ -70,68 +35,28 @@
 	captionpos=b
 }
 \lstset{style=pythonstyle}
+
+\MSidnumber{0}
+\pubvolume{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+\doinum{}
+\datereceived{}
+\datedecision{}
+\dateaccepted{}
+\datepublished{}
+\Title{股價分析}
+\Author{林妤柔\authormark{1}, 王小明\authormark{2}}
+\AuthorNames{林妤柔, 王小明}
+\address{%
+	\affiliation{1}{淡江大學資訊管理學系; e-mail: \href{mailto:liny6065@gmail.com}{liny6065@gmail.com}}%
+	\affiliation{2}{淡江大學資訊管理學系; e-mail: \href{mailto:412630054@o365.tku.edu.tw}{412630054@o365.tku.edu.tw}}%
+}
+\corres{Correspondence: \href{mailto:liny6065@gmail.com}{liny6065@gmail.com} (L.Y.R.)}
+\abstract{本文以作業指定之市場報價為研究材料，整理 12 月 11 日台積電、12 月 12 日台積電 ADR 與輝達的最新價格、漲跌點數及漲跌百分比，並以描述性方式比較其變動方向與幅度。結果顯示，台積電報價下跌 4.74\%，台積電 ADR 上漲 2.07\%，輝達上漲 1.56\%。本文進一步說明普通股與存託憑證在交易市場、計價貨幣、交易時段及換算關係上的差異，避免將不同市場的單日報價直接解讀為可互相比較的投資績效。由於資料僅有三筆，且未提供年份、時間戳記、原始來源、前一交易日收盤價或市場基準，本文不進行因果推論、統計檢定或投資建議。研究亦提出後續資料蒐集與分析流程，供建立可重現的股價分析作業參考。}
+\keyword{股價分析; 台積電; 台積電 ADR; 輝達; 市場焦點}
 \begin{document}
-\begin{titlepage}
-\thispagestyle{empty}
-\centering
-\vspace*{1.1cm}
-\includegraphics[width=0.25\textwidth]{tku-logo.png}\par
-\vspace{0.8cm}
-{\Large\color{listingblue}淡江大學\par}
-\vspace{0.15cm}
-{\large 資訊管理學系\par}
-\vspace{0.65cm}
-{\color{listingblue}\rule{0.72\textwidth}{1.2pt}\par}
-\vspace{1.15cm}
-{\large 國際期刊論文排版設計\par}
-\vspace{0.55cm}
-{\Huge\bfseries 股價分析\par}
-\vspace{0.35cm}
-{\large 市場焦點與價格變動之描述性整理\par}
-\vspace{1.25cm}
-{\normalsize 作者\par}
-\vspace{0.4cm}
-\noindent\begin{minipage}[c]{0.43\textwidth}
-	\centering
-	\fcolorbox{black!18}{black!3}{%
-		\begin{minipage}[c][3.05cm][c]{0.91\linewidth}
-			\centering
-			{\large\bfseries 林妤柔\par}
-			\vspace{0.2cm}
-			{\small 第一作者\par}
-			{\footnotesize 淡江大學資訊管理學系\par}
-			{\footnotesize \href{mailto:liny6065@gmail.com}{liny6065@gmail.com}\par}
-		\end{minipage}%
-	}
-\end{minipage}
-\hfill
-\begin{minipage}[c]{0.43\textwidth}
-	\centering
-	\fcolorbox{black!18}{black!3}{%
-		\begin{minipage}[c][3.05cm][c]{0.91\linewidth}
-			\centering
-			{\large\bfseries 王小明\par}
-			\vspace{0.2cm}
-			{\small 第二作者\par}
-			{\footnotesize 淡江大學資訊管理學系\par}
-			{\footnotesize \href{mailto:412630054@o365.tku.edu.tw}{412630054@o365.tku.edu.tw}\par}
-		\end{minipage}%
-	}
-\end{minipage}\par
-\vfill
-{\color{listingblue}\rule{0.72\textwidth}{0.6pt}\par}
-\vspace{0.3cm}
-{\small 課程作業\quad\textbullet\quad XeLaTeX 排版\par}
-\vspace{0.7cm}
-\end{titlepage}
-
-\clearpage
-\begin{abstract}
-本文以作業指定之市場報價為研究材料，整理 12 月 11 日台積電、12 月 12 日台積電 ADR 與輝達的最新價格、漲跌點數及漲跌百分比，並以描述性方式比較其變動方向與幅度。結果顯示，台積電報價下跌 4.74\%，台積電 ADR 上漲 2.07\%，輝達上漲 1.56\%。本文進一步說明普通股與存託憑證在交易市場、計價貨幣、交易時段及換算關係上的差異，避免將不同市場的單日報價直接解讀為可互相比較的投資績效。由於資料僅有三筆，且未提供年份、時間戳記、原始來源、前一交易日收盤價或市場基準，本文不進行因果推論、統計檢定或投資建議。研究亦提出後續資料蒐集與分析流程，供建立可重現的股價分析作業參考。
-
-\noindent\textbf{關鍵詞：}股價分析；台積電；台積電 ADR；輝達；市場焦點
-\end{abstract}
-
 \clearpage
 \setcounter{tocdepth}{2}
 \tableofcontents
@@ -163,7 +88,7 @@
 \end{equation}
 式~\eqref{eq:return} 顯示，報酬率的解讀依賴明確的起訖價格與期間。題目雖已提供漲跌百分比，但沒有提供前期收盤價及報價時間，故本文將該百分比視為題目提供的欄位，不自行重新計算，也不將其稱為完整期間報酬率。
 
-描述性統計適合用來整理資料分布與方向，但不等同於因果分析。市場效率研究指出，價格與可取得資訊之間的關係是金融實證研究的重要議題；不同資訊集合與檢驗設計會導致不同的研究結論，因此需要明確定義觀察期間與資訊條件\cite{fama1970}。本作業資料並未提供足以檢驗市場效率的時間序列，本文僅借此說明：三筆報價可以被描述，卻不足以據此驗證特定市場理論。
+描述性統計適合用來整理資料分布與方向，但不等同於因果分析。市場效率研究指出，價格與可取得資訊之間的關係是金融實證研究的重要議題；不同資訊集合與檢驗設計會導致不同的研究結論，因此需要明確定義觀察期間與資訊條件\citep{fama1970}。本作業資料並未提供足以檢驗市場效率的時間序列，本文僅借此說明：三筆報價可以被描述，卻不足以據此驗證特定市場理論。
 
 \subsection{普通股與存託憑證的比較}
 台積電普通股與台積電 ADR 雖然連結同一發行公司，但代表的交易工具及市場環境並不完全相同。ADR 是由存託機構發行、代表一定數量或比例外國公司股份的可交易憑證；不同 ADR 的換股比率、存託費用、股利處理及交易安排可能不同。投資人若要比較兩地報價，至少須確認 ADR 換股比例、匯率、報價時間、兩地休市日及交易成本，並將價格換算至相同貨幣與相同基準。若忽略這些條件，兩個報價的數字差異不能直接被解讀為價差或套利收益。
@@ -171,7 +96,7 @@
 此外，台灣市場與美國市場的交易時段不一致。當其中一個市場收盤後，另一市場仍可能反映新資訊，因此同一日曆日期的收盤價未必對應同一資訊時點。本文表格依作業給定日期分列，不將台積電 12/11 的數值與 12/12 的 ADR 報價視為同步觀測，也不據此推論價格領先或落後關係。
 
 \subsection{風險與分散的概念}
-投資報酬的正負只是分析的一部分，風險則需要觀察報酬在一段期間內的變動程度及其與其他資產的共同變動。投資組合理論指出，資產配置需同時考量個別資產風險與資產間共變關係，而非只根據單日漲跌選擇標的\cite{markowitz1952}。本研究沒有連續報酬序列，無法計算波動度、相關係數或投資組合風險；因此，本文不以單日上漲或下跌作為風險高低的判斷依據。
+投資報酬的正負只是分析的一部分，風險則需要觀察報酬在一段期間內的變動程度及其與其他資產的共同變動。投資組合理論指出，資產配置需同時考量個別資產風險與資產間共變關係，而非只根據單日漲跌選擇標的\citep{markowitz1952}。本研究沒有連續報酬序列，無法計算波動度、相關係數或投資組合風險；因此，本文不以單日上漲或下跌作為風險高低的判斷依據。
 
 \section{資料與研究方法}
 \subsection{資料範圍與欄位定義}
@@ -282,12 +207,13 @@ for item in market_data:
 \section*{作者貢獻與利益揭露}
 本文由林妤柔與王小明共同完成資料整理、內容撰寫及校閱。本文所列數據依作業題目提供，作者未另行蒐集即時行情。本文無商業利益衝突，且內容不構成任何投資建議。
 
+\reftitle{參考文獻}
 \begin{thebibliography}{9}
 \bibitem{fama1970}
-Fama, E. F. Efficient Capital Markets: A Review of Theory and Empirical Work. \textit{The Journal of Finance} \textbf{1970}, \textit{25}(2), 383--417. https://doi.org/10.2307/2325486.
+Fama, E. F. Efficient Capital Markets: A Review of Theory and Empirical Work. \textit{The Journal of Finance} \textbf{1970}, \textit{25}(2), 383--417.
 
 \bibitem{markowitz1952}
-Markowitz, H. Portfolio Selection. \textit{The Journal of Finance} \textbf{1952}, \textit{7}(1), 77--91. https://doi.org/10.2307/2975974.
+Markowitz, H. Portfolio Selection. \textit{The Journal of Finance} \textbf{1952}, \textit{7}(1), 77--91.
 \end{thebibliography}
 
 \end{document}

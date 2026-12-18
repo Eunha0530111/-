@@ -1,17 +1,18 @@
 # 412630054 — LaTeX 作業
 
-本資料夾包含 XeLaTeX 論文原始檔、封面、目錄、淡江大學校徽圖片與編譯後 PDF。中文使用標楷體（DFKai-SB）。內容涵蓋摘要、目錄、研究背景、理論基礎、資料與方法、Python 程式範例、結果、討論、研究限制、結論及參考文獻。程式碼使用 `listings` 自動標示行號；正文不顯示行號。
+本資料夾採用 MDPI 官方 ACS LaTeX class，包含 `Definitions/` 依賴、論文原始檔、目錄、淡江大學校徽與 PDF。內文為繁體中文，保留指定作者、股價表格、圖片與 Python 程式碼。程式碼區塊由 `listings` 自動編號；正文行號已關閉，MDPI 範本產生的 DOI 網址亦已隱藏。
 
 ## 編譯
 
-使用 MiKTeX 的 XeLaTeX，在此資料夾執行兩次以更新交互參照：
+MDPI 官方 class 為 pdfLaTeX 版本，中文透過 `ctex` 排版；使用 MiKTeX 的 pdfLaTeX，在此資料夾執行兩次以更新交互參照：
 
 ```powershell
-xelatex -interaction=nonstopmode -halt-on-error main.tex
-xelatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-文件未載入行號套件，因此輸出的 PDF 不會在右側顯示行號。
+此版採用 MDPI `submit` 樣式並停用正文行號。若課程硬性要求 XeLaTeX，請改回原先 XeLaTeX 版本或提供課堂 week13 專用模板；MDPI 官方 class 本身是 pdfLaTeX class。
 
 ## GitHub 版本控管
 
@@ -19,4 +20,4 @@ xelatex -interaction=nonstopmode -halt-on-error main.tex
 
 ## 備註
 
-收到的工作區未包含課堂 week13 MDPI 模板，因此 `main.tex` 是使用 XeLaTeX 可編譯的自包含學術論文排版版本，並非原始 MDPI class 模板。校徽圖片取自[淡江大學官方網站](https://www.tku.edu.tw/tku/wp-content/uploads/tku-logo4footer.png)。
+MDPI 官方範本來源：[Preparing Manuscripts in LaTeX](https://www.mdpi.com/authors/latex)。校徽圖片取自[淡江大學官方網站](https://www.tku.edu.tw/tku/wp-content/uploads/tku-logo4footer.png)。

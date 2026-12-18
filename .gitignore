@@ -41,6 +41,6 @@ Thumbs.db
 # Local build folders and submission archives
 .out/
 *.zip
-*-preview.png
+*-preview*.png
 proof-*.png
 /412630054
